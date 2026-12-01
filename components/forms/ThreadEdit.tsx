@@ -17,6 +17,7 @@ import { UserValidation } from "@/lib/validations/user";
 import * as z from 'zod';
 import React, { ChangeEvent, useRef, useState } from "react";
 import MentionAutocomplete from "@/components/shared/MentionAutocomplete";
+import { toast } from "react-hot-toast";
 import Image from 'next/image';
 import { Textarea } from "@/components/ui/textarea";
 import { isBase64Image } from "@/lib/utils";
@@ -127,10 +128,13 @@ const ThreadEdit = ({ thread, btnTitle }: Props) => {
         setShowMentions(false);
     }
     const deleteImage = async () => {
-        if (thread.id && thread.imgPosts) {
-            await deleteImgPosts(thread.id, thread.imgPosts || '');
+        if (!thread.id || !thread.imgPosts) return;
+        try {
+            await deleteImgPosts(thread.id, thread.imgPosts);
             form.setValue('imgPosts', '');
-          }
+        } catch (error: any) {
+            toast.error(`Failed to delete image: ${error.message || 'Unknown error'}`);
+        }
     }
     const onSubmit = async (values: z.infer<typeof ThreadEdits>) => {
 
