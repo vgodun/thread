@@ -35,7 +35,10 @@ const NotificationsTab = async ({ currentUserId, accountId }: Props) => {
     redirect(`/profile/${accountId}`);
   }
 
-  const notifications = await getNotifications(accountId);
+  // Skip notifications whose sender no longer exists (populate -> null)
+  const notifications = ((await getNotifications(accountId)) || []).filter(
+    (n: Notification) => n.sender
+  );
 
   return (
     <section className="mt-9 flex flex-col gap-10">
@@ -85,7 +88,7 @@ const NotificationsTab = async ({ currentUserId, accountId }: Props) => {
                         className="relative h-11 w-11 z-10"
                       >
                         <Image
-                          src={notification.sender.image}
+                          src={notification.sender.image || "/assets/profile.svg"}
                           alt="Profile image"
                           fill
                           className="cursor-pointer rounded-full"
