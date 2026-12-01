@@ -23,7 +23,7 @@ export async function updateUser({
         path,
         username,
         image,
-    }:Params):Promise<void>{
+    }:Params):Promise<{error?:string}>{
     connectToDB();
     try {
         await User.findOneAndUpdate(
@@ -43,9 +43,14 @@ export async function updateUser({
         if(path === '/profile/edit'){
             revalidatePath(path)
         }
+        return {};
     }
     catch (error: any) {
-        throw new Error(`Failed to fetch user: ${error.message}`);
+        // Thrown errors are masked in production server actions, so return the message instead
+        if (error?.code === 11000) {
+            return { error: 'This username is already taken. Please choose another one.' };
+        }
+        throw new Error(`Failed to update user: ${error.message}`);
     }
 }
 

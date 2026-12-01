@@ -76,7 +76,7 @@ const AccountProfile = ({ user, btnTitle }: Props) => {
             }
         }
 
-        await updateUser({
+        const res = await updateUser({
             name: values.name,
             path: pathname,
             username: values.username,
@@ -84,6 +84,10 @@ const AccountProfile = ({ user, btnTitle }: Props) => {
             bio: values.bio,
             image: values.profile_photo,
         })
+        if (res?.error) {
+            form.setError('username', { message: res.error });
+            return;
+        }
         if (pathname === '/profile/edit') {
             router.back();
         }
