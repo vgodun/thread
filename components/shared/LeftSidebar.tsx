@@ -3,7 +3,7 @@ import { sidebarLinks } from '@/constants';
 import Link from "next/link";
 import Image from 'next/image';
 import { usePathname, useRouter } from "next/navigation";
-import { SignInButton, SignOutButton, SignedIn,useAuth  } from "@clerk/nextjs";
+import { SignOutButton, SignedIn,useAuth  } from "@clerk/nextjs";
         
 const LeftSidebar = () => {
     const router = useRouter();
@@ -40,17 +40,15 @@ const LeftSidebar = () => {
 
             <div className='mt-10 px-6'>
                 {!userId && (
-                    <SignInButton>
-                <div className='flex cursor-pointer gap-4 p-4'>
-                            <Image
-                                src='/assets/login.svg'
-                                alt='login'
-                                width={24}
-                                height={24}
-                            />
-                            <p className='text-light-2 max-lg:hidden'>SignIn/SignUp</p>
-                        </div>
-                </SignInButton>
+                    <Link href='/sign-in' className='flex cursor-pointer gap-4 p-4'>
+                        <Image
+                            src='/assets/login.svg'
+                            alt='login'
+                            width={24}
+                            height={24}
+                        />
+                        <p className='text-light-2 max-lg:hidden'>SignIn/SignUp</p>
+                    </Link>
                 )}
                 <SignedIn>                
                     <SignOutButton signOutCallback={() => router.push("/")}>

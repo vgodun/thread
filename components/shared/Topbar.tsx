@@ -1,6 +1,6 @@
 'use client';
 
-import { OrganizationSwitcher, SignedIn, SignInButton, SignOutButton, useAuth } from "@clerk/nextjs";
+import { OrganizationSwitcher, SignedIn, SignOutButton, useAuth } from "@clerk/nextjs";
 import { dark } from "@clerk/themes";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,17 +17,15 @@ function Topbar() {
             <div className='flex items-center gap-1'>
                 <div className='block md:hidden'>
                     {!userId && (
-                        <SignInButton>
-                            <div className='flex cursor-pointer gap-4 p-4'>
-                                <Image
-                                    src='/assets/login.svg'
-                                    alt='login'
-                                    width={24}
-                                    height={24}
-                                />
-                                <p className='text-light-2 max-lg:hidden'>SignIn/SignUp</p>
-                            </div>
-                        </SignInButton>
+                        <Link href='/sign-in' className='flex cursor-pointer gap-4 p-4'>
+                            <Image
+                                src='/assets/login.svg'
+                                alt='login'
+                                width={24}
+                                height={24}
+                            />
+                            <p className='text-light-2 max-lg:hidden'>SignIn/SignUp</p>
+                        </Link>
                     )}
                     <SignedIn>
                         <SignOutButton>
