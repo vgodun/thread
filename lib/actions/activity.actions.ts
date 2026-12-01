@@ -218,55 +218,6 @@ export async function getUserActivity(userId: string): Promise<Activity[]> {
     // Sort by date (newest first)
     activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-    // If no activities, create a test activity for debugging
-    if (activities.length === 0) {
-      console.log("Activity: No activities found, creating test activity");
-      
-      // Create a test thread to ensure we have some activity
-      try {
-        const testThread = await Thread.create({
-          text: "This is a test thread created to demonstrate the activity feed.",
-          author: user._id,
-          community: null,
-          createdAt: new Date()
-        });
-        
-        console.log("Activity: Created test thread with ID:", testThread._id);
-        
-        // Revalidate the activity page
-        revalidatePath("/activity");
-        
-        return [{
-          type: "created_thread",
-          date: new Date(),
-          threadId: testThread._id.toString(),
-          content: testThread.text,
-          author: {
-            id: userId,
-            name: user.name,
-            image: user.image,
-            username: user.username
-          }
-        }] as Activity[];
-      } catch (error) {
-        console.error("Error creating test thread:", error);
-        
-        // Return a placeholder activity
-        return [{
-          type: "created_thread",
-          date: new Date(),
-          threadId: "test-thread-id",
-          content: "This is a test activity to verify the component is working correctly.",
-          author: {
-            id: userId,
-            name: user.name,
-            image: user.image,
-            username: user.username
-          }
-        }] as Activity[];
-      }
-    }
-
     return activities;
   } catch (error) {
     console.error("Error fetching user activity:", error);
