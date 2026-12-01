@@ -11,6 +11,7 @@ interface Notification {
   recipient: string;
   sender: {
     _id: string;
+    id: string;
     name: string;
     username: string;
     image: string;
@@ -29,16 +30,21 @@ interface Props {
   accountId: string;
 }
 
+const DELETED_SENDER = {
+  _id: "",
+  id: "",
+  name: "Deleted user",
+  username: "deleted_user",
+  image: "/assets/profile.svg",
+};
+
 const NotificationsTab = async ({ currentUserId, accountId }: Props) => {
   // Only allow users to view their own notifications
   if (currentUserId !== accountId) {
     redirect(`/profile/${accountId}`);
   }
 
-  // Skip notifications whose sender no longer exists (populate -> null)
-  const notifications = ((await getNotifications(accountId)) || []).filter(
-    (n: Notification) => n.sender
-  );
+  const notifications: Notification[] = (await getNotifications(accountId)) || [];
 
   return (
     <section className="mt-9 flex flex-col gap-10">
@@ -47,6 +53,11 @@ const NotificationsTab = async ({ currentUserId, accountId }: Props) => {
       ) : (
         <>
           {notifications.map((notification: Notification) => {
+            // The sender's user doc can be gone (populate -> null): show a placeholder instead of crashing
+            const sender = notification.sender ?? DELETED_SENDER;
+            // The profile page looks users up by Clerk id
+            const senderHref = sender.id ? `/profile/${sender.id}` : "#";
+
             // Determine notification content based on type
             let content = "";
             let linkHref = "";
@@ -57,20 +68,20 @@ const NotificationsTab = async ({ currentUserId, accountId }: Props) => {
 
             switch (notification.type) {
               case "mention":
-                content = `@${notification.sender.username} mentioned you in a thread`;
+                content = `@${sender.username} mentioned you in a thread`;
                 break;
               case "comment":
-                content = `@${notification.sender.username} commented on your thread`;
+                content = `@${sender.username} commented on your thread`;
                 break;
               case "like":
-                content = `@${notification.sender.username} liked your thread`;
+                content = `@${sender.username} liked your thread`;
                 break;
               case "follow":
-                content = `@${notification.sender.username} started following you`;
-                linkHref = `/profile/${notification.sender._id}`;
+                content = `@${sender.username} started following you`;
+                linkHref = senderHref;
                 break;
               default:
-                content = `@${notification.sender.username} interacted with you`;
+                content = `@${sender.username} interacted with you`;
             }
 
             return (
@@ -84,11 +95,11 @@ const NotificationsTab = async ({ currentUserId, accountId }: Props) => {
                   <div className="flex w-full flex-1 flex-row gap-4">
                     <div className="flex flex-col items-center">
                       <Link
-                        href={`/profile/${notification.sender._id}`}
+                        href={senderHref}
                         className="relative h-11 w-11 z-10"
                       >
                         <Image
-                          src={notification.sender.image || "/assets/profile.svg"}
+                          src={sender.image || "/assets/profile.svg"}
                           alt="Profile image"
                           fill
                           className="cursor-pointer rounded-full"
@@ -98,9 +109,9 @@ const NotificationsTab = async ({ currentUserId, accountId }: Props) => {
                     </div>
 
                     <div className="flex w-full flex-col">
-                      <Link href={`/profile/${notification.sender._id}`} className="w-fit z-10 relative">
+                      <Link href={senderHref} className="w-fit z-10 relative">
                         <h4 className="cursor-pointer text-base-semibold text-light-1">
-                          {notification.sender.name}
+                          {sender.name}
                         </h4>
                       </Link>
 

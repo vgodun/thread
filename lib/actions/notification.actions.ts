@@ -81,7 +81,7 @@ export async function getNotifications(userId: string) {
       .populate({
         path: "sender",
         model: User,
-        select: "name username image _id",
+        select: "name username image _id id",
       })
       .populate({
         path: "threadId",
