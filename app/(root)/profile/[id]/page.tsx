@@ -23,6 +23,15 @@ async function Page({ params }: { params: { id: string } }) {
     unreadCount = await getUnreadNotificationsCount(user.id);
   }
 
+  const tabProps = {
+    currentUserId: user.id,
+    accountId: userInfo.id,
+    accountType: "User",
+    name: userInfo.name,
+    username: userInfo.username,
+    imgUrl: userInfo.image,
+  };
+
   return (
     <section>
       <ProfileHeader
@@ -34,10 +43,18 @@ async function Page({ params }: { params: { id: string } }) {
         bio={userInfo.bio}
       />
 
-      <ProfileTabs 
-        userInfo={userInfo}
+      <ProfileTabs
+        accountId={userInfo.id}
+        threadsCount={userInfo.threads.length}
         userId={user.id}
         unreadCount={unreadCount}
+        contents={{
+          threads: <ThreadsTab {...tabProps} />,
+          replies: <RepliesTab {...tabProps} />,
+          tagged: <TaggedTab {...tabProps} />,
+          activity: <ActivityTab currentUserId={user.id} accountId={userInfo.id} accountType="User" />,
+          notifications: <NotificationsTab currentUserId={user.id} accountId={userInfo.id} />,
+        }}
       />
     </section>
   );
