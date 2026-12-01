@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Image from "next/image";
 import { profileTabs } from "@/constants";
@@ -10,12 +10,24 @@ interface ProfileTabsProps {
   threadsCount: number;
   userId: string;
   unreadCount: number;
+  initialTab: string;
   // Tab bodies are async server components: they are rendered in the page (server)
   // and passed in as elements, a client component cannot render them itself.
   contents: Record<string, React.ReactNode>;
 }
 
-const ProfileTabs = ({ accountId, threadsCount, userId, unreadCount, contents }: ProfileTabsProps) => {
+const ProfileTabs = ({ accountId, threadsCount, userId, unreadCount, initialTab, contents }: ProfileTabsProps) => {
+  const [tab, setTab] = useState(initialTab);
+
+  // Keep the selected tab in the URL (?tab=...) so a reload or a shared link opens the same tab.
+  // replaceState instead of router.replace: no server round trip for every tab switch.
+  const handleTabChange = (value: string) => {
+    setTab(value);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', value);
+    window.history.replaceState(null, '', url);
+  };
+
   // Function to prevent tab clicks from navigating to posts
   const handleTabClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -23,7 +35,7 @@ const ProfileTabs = ({ accountId, threadsCount, userId, unreadCount, contents }:
 
   return (
     <div className="mt-9">
-      <Tabs defaultValue="threads" className="w-full">
+      <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
         <TabsList className="tab" onClick={handleTabClick}>
           {profileTabs.map((tab) => (
             <TabsTrigger

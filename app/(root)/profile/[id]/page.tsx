@@ -1,4 +1,5 @@
 import ProfileHeader from "@/components/shared/ProfileHeader";
+import { profileTabs } from "@/constants";
 import { fetchUser } from "@/lib/actions/user.actions";
 import { currentUser } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
@@ -10,7 +11,13 @@ import TaggedTab from "@/components/shared/TaggedTab";
 import NotificationsTab from "@/components/shared/NotificationsTab";
 import ActivityTab from "@/components/shared/ActivityTab";
 
-async function Page({ params }: { params: { id: string } }) {
+async function Page({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams: { tab?: string };
+}) {
   const user = await currentUser();
   if (!user) return null;
 
@@ -48,6 +55,7 @@ async function Page({ params }: { params: { id: string } }) {
         threadsCount={userInfo.threads.length}
         userId={user.id}
         unreadCount={unreadCount}
+        initialTab={profileTabs.some((t) => t.value === searchParams.tab) ? searchParams.tab! : "threads"}
         contents={{
           threads: <ThreadsTab {...tabProps} />,
           replies: <RepliesTab {...tabProps} />,
