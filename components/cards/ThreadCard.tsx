@@ -48,6 +48,9 @@ function ThreadCard({
   imgUrl,
   imgPosts,
 }: Props) {
+  // Author can be null when the user doc was deleted (populate -> null)
+  if (!author) return null;
+
   // Function to stop event propagation
   const handleClick = (e: React.MouseEvent) => {
     // Only stop propagation if this is inside a tab
@@ -140,7 +143,7 @@ function ThreadCard({
         <div className="flex flex-row items-center">
           {isComment && (
             <div className="ml-1 mt-3 flex flex-row items-center gap-2">
-              {comments.slice(0, 2).map((comment, index) => (
+              {comments.filter((c) => c.author).slice(0, 2).map((comment, index) => (
                 <Image
                   key={index}
                   src={comment.author.image}
