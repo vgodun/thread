@@ -5,6 +5,7 @@ import Link from "next/link";
 import LikesPosts from "../shared/LikesPosts";
 import ActionsPage from "@/app/(root)/thread/components/action";
 import ModalPost from "../shared/ModalPost";
+import ThreadContent from "../shared/ThreadContent";
 import { formatDateString } from "@/lib/utils";
 
 interface Props {
@@ -46,6 +47,9 @@ function CommentCard({
   imgUrl,
   imgPosts,
 }: Props) {
+  // Author can be null when the user doc was deleted (populate -> null)
+  if (!author) return null;
+
   return (
     <article
       className={`flex w-full flex-col rounded-xl ${
@@ -72,7 +76,7 @@ function CommentCard({
                 {author?.name}
               </h4>
             </Link>
-            <p className="mt-2 text-small-regular text-light-2">{content}</p>
+            <ThreadContent content={content} />
             {imgPosts && <ModalPost imgUrl={imgPosts} />}
             <div
               className={`${!isComment && "mb-10"} mt-5 flex flex-col gap-3`}
