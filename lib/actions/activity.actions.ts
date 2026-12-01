@@ -120,7 +120,8 @@ export async function getUserActivity(userId: string): Promise<Activity[]> {
           like && like.id === userId
         );
         
-        if (userLike) {
+        // author is null when the author's user doc no longer exists
+        if (userLike && thread.author) {
           activities.push({
             type: "liked_thread",
             date: thread.createdAt,
@@ -166,7 +167,7 @@ export async function getUserActivity(userId: string): Promise<Activity[]> {
 
     // Add comments created by user
     userComments.forEach(comment => {
-      if (comment.parentId && comment.parentId.author) {
+      if (comment.author && comment.parentId && comment.parentId.author) {
         activities.push({
           type: "created_comment",
           date: comment.createdAt,
@@ -193,7 +194,7 @@ export async function getUserActivity(userId: string): Promise<Activity[]> {
 
     // Add comments received on user's threads
     commentsOnUserThreads.forEach(comment => {
-      if (comment.author.id !== userId) {
+      if (comment.author && comment.parentId && comment.author.id !== userId) {
         activities.push({
           type: "received_comment",
           date: comment.createdAt,
