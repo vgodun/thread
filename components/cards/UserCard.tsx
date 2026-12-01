@@ -16,7 +16,7 @@ export default function UserCard({ id, name, username, imgUrl, personType }: Pro
         <article className="user-card">
             <div className="user-card_avatar">
                 <Image
-                    src={imgUrl}
+                    src={imgUrl || '/assets/profile.svg'}
                     alt="logo"
                     width={48}
                     height={48}
