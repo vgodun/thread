@@ -270,17 +270,14 @@ interface Params {
   author?: string;
 }
 
-export async function updateThread({ id, text, imgPosts, path, author }: Params) {
+export async function updateThread({ id, text, imgPosts, path }: Params) {
   connectToDB();
   try {
-    await Thread.findByIdAndUpdate(
-      { _id: id },
-      {
-        text: text,
-        imgPosts: imgPosts,
-        author: author,
-      }
-    );
+    // author is never edited: writing it here used to blank the thread's author
+    await Thread.findByIdAndUpdate(id, {
+      text: text,
+      imgPosts: imgPosts,
+    });
 
     if (path === `/thread/edit/${id}`) {
       revalidatePath(path);

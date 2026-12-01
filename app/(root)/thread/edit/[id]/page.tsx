@@ -17,7 +17,7 @@ export default async function page({params}:{params:{id:string}}){
 
 
     const userData={
-       id:thread?.id,
+       id:thread?._id, // sanitizeDocument keeps _id only, there is no virtual id
        text:thread?.text,
        imgPosts:thread.imgPosts,
     }
