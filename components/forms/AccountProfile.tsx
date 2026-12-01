@@ -92,7 +92,8 @@ const AccountProfile = ({ user, btnTitle }: Props) => {
             router.back();
         }
         else {
-            router.push(`/profile/${user.username}`);
+            // the profile page looks the user up by Clerk id, not by username
+            router.push(`/profile/${user.id}`);
             router.refresh();
         }
     }

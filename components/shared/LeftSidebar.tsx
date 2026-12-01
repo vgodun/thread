@@ -17,11 +17,14 @@ const LeftSidebar = () => {
                         (pathname.includes(link.route) && link.route.length > 1) ||
                         pathname === link.route;
 
-                    if (link.route === "/profile") link.route = `${link.route}/${userId}`;
+                    // Don't mutate the shared sidebarLinks constant (it used to leave "/profile/null" behind)
+                    const href = link.route === "/profile"
+                        ? (userId ? `/profile/${userId}` : "/sign-in")
+                        : link.route;
 
                     return (
                         <Link
-                            href={link.route}
+                            href={href}
                             key={link.label}
                             className={`leftsidebar_link ${isActive && "bg-primary-500 "}`}
                         >
