@@ -5,6 +5,7 @@ import { connectToDB } from "@/lib/mongoose";
 import Thread from "@/lib/models/thread.model";
 import User from "@/lib/models/user.model";
 import { revalidatePath } from "next/cache";
+import { currentUser } from "@clerk/nextjs";
 import { createNotification } from "./notification.actions";
 import { findUsersByUsername } from "./user.actions";
 import { sanitizeDocument, sanitizeDocuments } from "../utils/sanitize";
@@ -270,7 +271,24 @@ interface Params {
   author?: string;
 }
 
+// Server actions are public endpoints: only the thread's author may change or delete it.
+// A missing thread passes (nothing to protect); a thread without a valid author is not editable.
+async function assertThreadOwner(threadId: string) {
+  const clerkUser = await currentUser();
+  if (!clerkUser) throw new Error("Unauthorized");
+
+  await connectToDB();
+  const thread = await Thread.findById(threadId).select("author");
+  if (!thread) return;
+
+  const dbUser = await User.findOne({ id: clerkUser.id }).select("_id");
+  if (!dbUser || !thread.author || thread.author.toString() !== dbUser._id.toString()) {
+    throw new Error("Forbidden");
+  }
+}
+
 export async function updateThread({ id, text, imgPosts, path }: Params) {
+  await assertThreadOwner(id);
   connectToDB();
   try {
     // author is never edited: writing it here used to blank the thread's author
@@ -290,6 +308,7 @@ export async function deleteImgPosts(
   threadId: string,
   imgPosts: string
 ): Promise<void> {
+  await assertThreadOwner(threadId);
   connectToDB();
   console.log("imgPosts:", imgPosts);
 
@@ -465,6 +484,8 @@ export async function deleteThread(id: string, path: string): Promise<void> {
     if (!id || typeof id !== 'string') {
       throw new Error("Invalid thread ID");
     }
+
+    await assertThreadOwner(id);
 
     console.log(`Attempting to delete thread with ID: ${id}`);
 
