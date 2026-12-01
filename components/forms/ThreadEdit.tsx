@@ -26,6 +26,35 @@ import { usePathname, useRouter } from "next/navigation";
 import { deleteImgPosts, updateThread } from "@/lib/actions/thread.actions";
 import { ThreadEdits } from "@/lib/validations/thread";
 
+// Viewport coords just below the character at `index` in a textarea (via a hidden mirror element)
+function getCharPosition(el: HTMLTextAreaElement, index: number) {
+    const style = window.getComputedStyle(el);
+    const mirror = document.createElement('div');
+    for (const prop of ['font', 'letterSpacing', 'wordSpacing', 'textIndent', 'boxSizing', 'lineHeight',
+        'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+        'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'] as const) {
+        mirror.style[prop] = style[prop];
+    }
+    Object.assign(mirror.style, {
+        width: style.width, whiteSpace: 'pre-wrap', overflowWrap: 'break-word',
+        position: 'fixed', top: '0', left: '0', visibility: 'hidden',
+    });
+    mirror.textContent = el.value.substring(0, index);
+    const marker = document.createElement('span');
+    marker.textContent = '.';
+    mirror.appendChild(marker);
+    document.body.appendChild(mirror);
+
+    const rect = el.getBoundingClientRect();
+    const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.4;
+    const pos = {
+        top: rect.top + marker.offsetTop - el.scrollTop + lineHeight,
+        left: rect.left + marker.offsetLeft - el.scrollLeft,
+    };
+    document.body.removeChild(mirror);
+    return pos;
+}
+
 interface Props {
     thread: {
         id: string;
@@ -76,9 +105,8 @@ const ThreadEdit = ({ thread, btnTitle }: Props) => {
             setShowMentions(false);
             return;
         }
-        // ponytail: dropdown sits under the textarea, not at the caret
-        const rect = e.target.getBoundingClientRect();
-        setMentionPosition({ top: rect.bottom + 4, left: rect.left });
+        const atIndex = (e.target.selectionStart || 0) - mentionMatch[1].length - 1;
+        setMentionPosition(getCharPosition(e.target, atIndex));
         setMentionQuery(mentionMatch[1]);
         setShowMentions(true);
     }
